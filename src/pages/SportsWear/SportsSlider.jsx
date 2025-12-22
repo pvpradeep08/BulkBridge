@@ -20,11 +20,10 @@ const DesktopDots = ({ currentSlide, slideCount, goToSlide }) => (
       <button
         key={i}
         onClick={() => goToSlide(i)}
-        className={`w-4 h-4 rounded-full border-2 transition-all duration-300 ${
-          currentSlide === i
+        className={`w-4 h-4 rounded-full border-2 transition-all duration-300 ${currentSlide === i
             ? "bg-[#2563eb] border-[#2563eb] scale-110 shadow-md"
             : "border-gray-500 bg-white/40"
-        }`}
+          }`}
       />
     ))}
   </div>
@@ -43,15 +42,16 @@ const MobileDots = ({ currentSlide, slideCount, goToSlide }) => (
       <button
         key={i}
         onClick={() => goToSlide(i)}
-        className={`w-3 h-3 rounded-full border-2 transition-all duration-300 ${
-          currentSlide === i
+        className={`w-3 h-3 rounded-full border-2 transition-all duration-300 ${currentSlide === i
             ? "bg-[#2563eb] border-[#2563eb]"
             : "border-gray-500 bg-white/40"
-        }`}
+          }`}
       />
     ))}
   </div>
 );
+
+import EnquiryPopup from "../../forms/EnquiryPopup";
 
 const SportsSlider = () => {
   const slides = [
@@ -78,6 +78,7 @@ const SportsSlider = () => {
   ];
 
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
   const sliderRef = useRef(null);
 
   const settings = {
@@ -130,8 +131,9 @@ const SportsSlider = () => {
           </p>
 
           <button
+            onClick={() => setIsPopupOpen(true)}
             className="mt-6 bg-[#c9a759] text-black px-6 py-3 rounded-full 
-          font-semibold text-sm md:text-base shadow-lg"
+          font-semibold text-sm md:text-base shadow-lg hover:bg-[#b08d45] transition-colors"
           >
             Explore Our Range
           </button>
@@ -156,6 +158,12 @@ const SportsSlider = () => {
       <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-30">
         <ArrowDown className="w-6 h-6 text-white opacity-80 animate-bounce" />
       </div>
+
+      <EnquiryPopup
+        open={isPopupOpen}
+        onOpenChange={setIsPopupOpen}
+        defaultCategory="Sports Wear"
+      />
     </section>
   );
 };

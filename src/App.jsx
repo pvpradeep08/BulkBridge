@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BrowserRouter, Routes, Route, Form } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import './App.css'
 import Navbar from './components/Navbar';
 import Home from './pages/Home/Home';
@@ -21,35 +21,56 @@ import LandingPage from './forms/LandingPage';
 import WhatsAppFloating from './forms/WhatsAppFloating';
 
 import EnquiryForm from './components/EnquiryForm';
+import PrivacyPolicy from './components/PrivacyPolicy';
+import TermsConditions from './components/TermsConditions';
+import ContactUs from './pages/Contact/ContactUs';
+import ScrollToTop from './components/ScrollToTop';
 
+import { db } from './firebase/config';
 
-function App() {
-  const [count, setCount] = useState(0)
+const AppContent = () => {
+  const location = useLocation();
+  const adminRoutes = ['/dashboard', '/add-blog', '/preview-blog', '/form', '/admin'];
+  const isAdminRoute = adminRoutes.some(route => location.pathname.startsWith(route));
 
   return (
-    <BrowserRouter>
-    <Navbar />
-    <Routes>
-      <Route path='/' element={<Home />} />
-      <Route path='/uniforms' element={<UniformPage/>} />
-      <Route path='/fabric' element={<FabricPage/>} />
-      <Route path='/institutionalshoes' element={<ShoesPage/>} />
-      <Route path='/socksandaccessories' element={<SocksPage/>} />
-      <Route path='/jacketcoats' element={<JacketsPage/>} />
-      <Route path='/sportswear' element={<SportsPage/>} />
-      <Route path='/blog' element={<BlogSection/>} />
-      <Route path="/blog/:id" element={<BlogDetails />} />
-      <Route path="/login" element={<LogIn/>} />
-      <Route path="/landingpage" element={<LandingPage/>} />
-      
-      
-      <Route path="/add-blog" element={<ProtectedRoute ><AddBlog/></ProtectedRoute>} />
-      <Route path="/preview-blog" element={<ProtectedRoute><PreviewBlog/></ProtectedRoute>} />
-      <Route path="/form" element={<ProtectedRoute><EnquiryForm/></ProtectedRoute>} />
+    <>
+      {!isAdminRoute && <Navbar />}
+      <Routes>
+        <Route path='/' element={<Home />} />
+        <Route path='/uniforms' element={<UniformPage />} />
+        <Route path='/fabric' element={<FabricPage />} />
+        <Route path='/institutional-shoes' element={<ShoesPage />} />
+        <Route path='/socks-and-accessories' element={<SocksPage />} />
+        <Route path='/jacket-coats' element={<JacketsPage />} />
+        <Route path='/sports-wear' element={<SportsPage />} />
+        <Route path='/blog' element={<BlogSection isPage={true} />} />
+        <Route path="/blog/:slug" element={<BlogDetails />} />
+        <Route path="/admin" element={<LogIn />} />
+        <Route path="/reebok-shoe" element={<LandingPage />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/terms-and-conditions" element={<TermsConditions />} />
+        <Route path="/contact-us" element={<ContactUs />} />
 
-    </Routes>
-    <Footer />
-    <WhatsAppFloating />
+
+        <Route path="/add-blog" element={<ProtectedRoute ><AddBlog /></ProtectedRoute>} />
+        <Route path="/edit-blog/:id" element={<ProtectedRoute><AddBlog /></ProtectedRoute>} />
+        <Route path="/preview-blog" element={<ProtectedRoute><PreviewBlog /></ProtectedRoute>} />
+        <Route path="/form" element={<ProtectedRoute><EnquiryForm /></ProtectedRoute>} />
+        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+
+      </Routes>
+      {!isAdminRoute && <Footer />}
+      {!isAdminRoute && <WhatsAppFloating />}
+    </>
+  );
+};
+
+function App() {
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
+      <AppContent />
     </BrowserRouter>
   )
 }

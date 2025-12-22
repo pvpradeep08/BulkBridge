@@ -1,16 +1,19 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
-import { ShieldCheck, Leaf, Factory } from "lucide-react"; 
+import { ShieldCheck, Leaf, Factory } from "lucide-react";
 import fabricImg from "/src/assets/fabric.png";
+import EnquiryPopup from "../../forms/EnquiryPopup";
 
 // NEW BLUE & NEUTRAL COLORS
-const PRIMARY_BLUE = "#2563eb";    
-const ACCENT_BLACK = "#000000";    
-const TEXT_GRAY = "#444444";       
-const BUTTON_TEXT = "#FFFFFF";     
+const PRIMARY_BLUE = "#2563eb";
+const ACCENT_BLACK = "#000000";
+const TEXT_GRAY = "#444444";
+const BUTTON_TEXT = "#FFFFFF";
 
 const SchoolUniformFabrics = () => {
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+
   useEffect(() => {
     AOS.init({
       duration: 1200,
@@ -24,7 +27,7 @@ const SchoolUniformFabrics = () => {
       className="py-20 px-6 md:px-16 overflow-hidden bg-white"
     >
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-12">
-        
+
         {/* LEFT IMAGE BLOCK */}
         <div
           className="relative w-full md:w-5/12 flex items-center justify-center h-[550px]"
@@ -62,7 +65,7 @@ const SchoolUniformFabrics = () => {
           data-aos="fade-left"
           data-aos-delay="400"
         >
-          <h2 
+          <h2
             className="text-4xl md:text-5xl font-extrabold mb-6 tracking-tight font-poppins"
             style={{ color: ACCENT_BLACK }}
           >
@@ -71,27 +74,27 @@ const SchoolUniformFabrics = () => {
           </h2>
 
           <div className="space-y-6 text-lg" style={{ color: TEXT_GRAY }}>
-            
+
             {/* Feature 1 */}
             <div className="flex items-start gap-4 font-inter text-sm md:text-lg">
               <Leaf className="w-6 h-6 flex-shrink-0 mt-1" style={{ color: PRIMARY_BLUE }} />
               <p>
-                Uniform fabric isn’t just about looks – it’s about how it feels and 
+                Uniform fabric isn’t just about looks – it’s about how it feels and
                 performs daily. That’s why Bulk Bridge prioritizes premium woven fabrics,
                 sourced from trusted textile centers across India.
               </p>
             </div>
-            
+
             {/* Feature 2 */}
             <div className="flex items-start gap-4 font-inter text-sm md:text-lg">
               <ShieldCheck className="w-6 h-6 flex-shrink-0 mt-1" style={{ color: PRIMARY_BLUE }} />
               <p>
                 We ensure each batch meets global standards for skin safety and comfort.
-                With certifications like OEKO-TEX®, our materials are tested to be 
+                With certifications like OEKO-TEX®, our materials are tested to be
                 non-toxic and breathable.
               </p>
             </div>
-            
+
             {/* Feature 3 */}
             <div className="flex items-start gap-4 font-inter text-sm md:text-lg">
               <Factory className="w-6 h-6 flex-shrink-0 mt-1" style={{ color: PRIMARY_BLUE }} />
@@ -104,20 +107,26 @@ const SchoolUniformFabrics = () => {
 
           {/* Button */}
           <button
-            className="mt-10 font-bold py-2 px-6 rounded-md transition-all duration-300 transform 
-                       shadow-xl text-sm md:text-base"
-            style={{ 
-                backgroundColor: ACCENT_BLACK,
-                color: BUTTON_TEXT,
-                boxShadow: `0 8px 15px rgba(0, 0, 0, 0.3)`
+            onClick={() => setIsPopupOpen(true)}
+            className="mt-10 font-bold py-4 px-6 bg-[#2563EB] rounded-full transition-all duration-300 transform 
+                       shadow-xl text-sm md:text-base hover:scale-105"
+            style={{
+              color: BUTTON_TEXT,
+              boxShadow: `0 8px 15px rgba(0, 0, 0, 0.3)`
             }}
             data-aos="zoom-in-up"
             data-aos-delay="600"
           >
-            SOURCING CERTIFIED, SKIN-FRIENDLY TEXTILES
+            SOURCING CERTIFIED, SKIN-FRIENDLY TEXTILES - GET A QUOTE!
           </button>
         </div>
       </div>
+
+      <EnquiryPopup
+        open={isPopupOpen}
+        onOpenChange={setIsPopupOpen}
+        defaultCategory="Fabric"
+      />
     </section>
   );
 };

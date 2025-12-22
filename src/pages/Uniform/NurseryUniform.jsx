@@ -1,4 +1,5 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import EnquiryPopup from "../../forms/EnquiryPopup";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import { motion } from "framer-motion";
@@ -6,6 +7,8 @@ import { ArrowRight, Shirt, Wind, Ruler } from "lucide-react";
 import uniform from "/src/assets/Nursery.png";
 
 const NurseryUniform = () => {
+  const [isLeadFormOpen, setIsLeadFormOpen] = useState(false);
+
   useEffect(() => {
     AOS.init({
       duration: 800,
@@ -29,12 +32,13 @@ const NurseryUniform = () => {
 
           {/* Bottom Label */}
           <div
-            className="absolute -bottom-6 left-0 bg-black text-white px-6 py-3 
-            rounded-full shadow-md flex items-center space-x-2"
+            onClick={() => setIsLeadFormOpen(true)}
+            className="absolute -bottom-6 left-0 bg-[#2563EB] text-white px-6 py-3 
+            rounded-full shadow-md flex items-center space-x-2 cursor-pointer hover:scale-105 transition-transform"
             data-aos="fade-up"
           >
             <p className="font-medium text-sm md:text-base">
-              Comfortable, Practical, and Easy-to-Wear
+              Comfortable and Easy-to-Wear - Get a Quote Now
             </p>
             <ArrowRight className="w-5 h-5" />
           </div>
@@ -114,6 +118,7 @@ const NurseryUniform = () => {
           ></motion.div>
         </div>
       </div>
+      <EnquiryPopup open={isLeadFormOpen} onOpenChange={setIsLeadFormOpen} defaultCategory="Uniforms" />
     </section>
   );
 };

@@ -1,6 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
+import EnquiryPopup from "../../forms/EnquiryPopup";
 
 const ThinkingBig = () => {
+  const [openForm, setOpenForm] = useState(false);
+
   return (
     <section
       className="relative py-12 bg-gradient-to-tr from-[#c9a75933] via-white 
@@ -64,7 +67,7 @@ const ThinkingBig = () => {
               🎯
             </div>
             <h3 className="text-lg font-semibold text-[#2563eb] mb-2 
-            group-hover:text-[#c9a759] font-poppins"> 
+            group-hover:text-[#c9a759] font-poppins">
               Our Goal
             </h3>
             <p className="text-sm text-gray-600 leading-relaxed">
@@ -78,10 +81,11 @@ const ThinkingBig = () => {
         {/* CTA Buttons */}
         <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
           <button
-            className="inline-flex items-center gap-2 bg-black hover:bg-black/90 cursor-pointer
+            onClick={() => setOpenForm(true)}
+            className="inline-flex items-center gap-2 bg-[#2563EB] hover:bg-[#c9a759] cursor-pointer
            text-white px-6 py-3 rounded-lg font-semibold shadow-md transition-transform hover:scale-105"
           >
-            Get Started
+            Request Sample
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -97,13 +101,6 @@ const ThinkingBig = () => {
               />
             </svg>
           </button>
-
-          <a
-            href="#"
-            className="text-black font-semibold hover:underline text-sm"
-          >
-            Request Sample →
-          </a>
         </div>
       </div>
 
@@ -127,6 +124,8 @@ const ThinkingBig = () => {
         </defs>
         <rect width="200" height="200" fill="url(#pattern-dots)" />
       </svg>
+
+      <EnquiryPopup open={openForm} onOpenChange={setOpenForm} defaultCategory="General" />
     </section>
   );
 };

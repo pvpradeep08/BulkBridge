@@ -15,3 +15,10 @@
 --font-play: "Playfair Display", "serif";
 
 }
+
+/* Global Reset to prevent white space at top */
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}

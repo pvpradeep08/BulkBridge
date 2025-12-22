@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Slider from "react-slick";
 import { Send, Quote } from "lucide-react";
 import AOS from "aos";
@@ -11,11 +11,14 @@ import shoe2 from "/src/assets/shoe2.png";
 import shoe3 from "/src/assets/shoe.png";
 import dots from "/src/assets/dots.png";
 import ShoeSlider from "./ShoeSlider";
+import EnquiryPopup from "../../forms/EnquiryPopup";
 
 const FootwearSection = () => {
   useEffect(() => {
     AOS.init({ duration: 1000, once: true });
   }, []);
+
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
 
   const slides = [
     {
@@ -136,18 +139,19 @@ const FootwearSection = () => {
             data-aos="fade-right"
           >
             <button
-              className="mt-6 inline-flex items-center gap-2 bg-black text-white px-6 py-3 
-              rounded-full font-semibold shadow-lg hover:bg-black/90 transition-all 
+              onClick={() => setIsPopupOpen(true)}
+              className="mt-6 inline-flex items-center gap-2 bg-[#2563EB] text-white px-6 py-3 
+              rounded-full font-semibold shadow-lg hover:bg-[#1d4ed8] transition-all 
               duration-300 cursor-pointer"
             >
-              Let’s Talk <Send className="w-5 h-5 rotate-45" />
+              Get a Catalogue <Send className="w-5 h-5 rotate-45" />
             </button>
           </div>
         </div>
 
         {/* RIGHT SIDE — 3D SLIDER (MODIFIED for overshoot effect) */}
         <div
-          className=" overflow-visible" // CHANGED: overflow-visible on outer container
+          className="w-full md:w-1/2 overflow-visible" // CHANGED: Added width classes
           data-aos="fade-left"
         >
           <ShoeSlider />
@@ -157,6 +161,12 @@ const FootwearSection = () => {
       <div className="absolute left-1/2 -translate-x-1/2 bottom-0 z-0">
         <img src={dots} alt="dots" className="w-32 opacity-30" />
       </div>
+
+      <EnquiryPopup
+        open={isPopupOpen}
+        onOpenChange={setIsPopupOpen}
+        defaultCategory="Institutional Shoes"
+      />
     </section>
   );
 };

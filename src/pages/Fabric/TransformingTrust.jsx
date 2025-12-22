@@ -1,8 +1,11 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
+import EnquiryPopup from "../../forms/EnquiryPopup";
 
 const TransformingTrust = () => {
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+
   useEffect(() => {
     AOS.init({ duration: 1000, once: true });
   }, []);
@@ -76,14 +79,20 @@ const TransformingTrust = () => {
           data-aos-delay="300"
         >
           <button
-            className="text-white font-semibold cursor-pointer py-2 px-10 bg-black
-            rounded-full transition-all duration-300 shadow-md font-poppins"
-           
+            onClick={() => setIsPopupOpen(true)}
+            className="text-white font-semibold cursor-pointer py-2 px-10 bg-[#2563EB]
+            rounded-full transition-all duration-300 shadow-md font-poppins hover:bg-[#1d4ed8]"
           >
-            CONTACT
+            Get a Bulk Pricing
           </button>
         </div>
       </div>
+
+      <EnquiryPopup
+        open={isPopupOpen}
+        onOpenChange={setIsPopupOpen}
+        defaultCategory="Fabric"
+      />
     </section>
   );
 };

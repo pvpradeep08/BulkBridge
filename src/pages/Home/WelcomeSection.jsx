@@ -1,11 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
+import EnquiryPopup from "../../forms/EnquiryPopup";
 
 const WelcomeSection = () => {
+  const [openForm, setOpenForm] = useState(false);
+
   return (
     <section
       className="relative overflow-hidden bg-gradient-to-br from-white 
     to-gray-50 py-12 md:py-5"
-    > 
+    >
       <div className="container mx-auto px-6 md:px-12 lg:px-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* LEFT - Text content */}
@@ -36,8 +39,8 @@ const WelcomeSection = () => {
                 className="rounded-lg bg-[#c9a759] shadow-md p-5 border border-[#ca9c2f]
               hover:shadow-[#ecc6c7]"
               >
-                <p className="text-sm text-white">
-                  <strong className="text-black">With BulkBridge.co.in</strong>{" "}
+                <p className="text-sm text-white font-medium">
+                  <strong className="text-blue-800">With BulkBridge.co.in</strong>{" "}
                   at the helm of our logistics and fulfillment, you can count on
                   smooth delivery, exceptional service, and complete uniform
                   solutions.
@@ -46,18 +49,12 @@ const WelcomeSection = () => {
 
               <div className="mt-6 flex gap-3 items-center">
                 <button
-                  className="inline-flex items-center gap-2 bg-black hover:bg-black/90
+                  onClick={() => setOpenForm(true)}
+                  className="inline-flex items-center gap-2 bg-[#2563EB] hover:bg-[#c9a759]
                  text-white font-semibold py-3 px-5 rounded-lg shadow-sm transition cursor-pointer"
                 >
                   Bulk Order Request
                 </button>
-
-                <a
-                  href="#"
-                  className="text-black hover:underline text-sm font-medium"
-                >
-                  Talk to Our Team →
-                </a>
               </div>
             </div>
           </div>
@@ -140,17 +137,12 @@ const WelcomeSection = () => {
               {/* small floating badges */}
               <div className="absolute -right-6 -top-6 flex flex-col gap-3 z-10">
                 <div
-                  className="px-3 py-2 bg-white/90 border border-gray-100 rounded-full 
-                text-xs font-medium shadow"
+                  className="px-3 py-2 bg-[#2563EB] border border-gray-100 rounded-full 
+                text-xs font-medium  text-white"
                 >
                   Bulk Orders
                 </div>
-                <div
-                  className="px-3 py-2 bg-white/90 border border-gray-100 rounded-full
-                 text-xs font-medium shadow"
-                >
-                  Custom Logos
-                </div>
+
               </div>
             </div>
           </div>
@@ -161,7 +153,7 @@ const WelcomeSection = () => {
       <svg
         className="pointer-events-none absolute md:right-20 right-0 
         md:bottom-10 bottom-0 opacity-10 w-64  h-64"
-      
+
         viewBox="0 0 200 200"
         xmlns="http://www.w3.org/2000/svg"
       >
@@ -173,6 +165,8 @@ const WelcomeSection = () => {
         </defs>
         <rect width="200" height="200" fill="url(#g2)" rx="40" />
       </svg>
+
+      <EnquiryPopup open={openForm} onOpenChange={setOpenForm} defaultCategory="General" />
     </section>
   );
 };

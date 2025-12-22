@@ -1,220 +1,467 @@
-import React, { useState, useEffect } from "react";
-import Sidebar from "../components/Sidebar";
-import { db, storage } from "../firebase/config";
-import { collection, addDoc, updateDoc, doc, getDoc, serverTimestamp } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-const AddBlog = () => {
-  const { id } = useParams(); 
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+import { Textarea } from "../components/ui/textarea";
+import { Badge } from "../components/ui/badge";
+import { RichTextEditor } from "../components/blog/RichTextEditor";
+import { toast } from "../components/ui/use-toast";
+import { Save, Send, ArrowLeft, X } from "lucide-react";
+import Sidebar from "../components/Sidebar";
+
+import { db, storage } from "../firebase/config";
+import { collection, addDoc, doc, updateDoc, getDoc, serverTimestamp } from "firebase/firestore";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+
+export default function AddBlog({ setActive, blogId }) {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const isEditing = Boolean(blogId || id);
+  const currentBlogId = blogId || id;
 
   const [formData, setFormData] = useState({
     title: "",
-    subtitle: "",
+    slug: "",
+    content: "",
     description: "",
-    image: "",
+    metaTitle: "",
+    metaDescription: "",
+    thumbnail: "",
+    thumbnailAlt: "",
+    status: "draft",
+    author: "Admin",
+    tags: []
   });
 
-  const [preview, setPreview] = useState(null);
-  const [file, setFile] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const initialFormData = {
+    title: "",
+    slug: "",
+    content: "",
+    description: "",
+    metaTitle: "",
+    metaDescription: "",
+    thumbnail: "",
+    thumbnailAlt: "",
+    status: "draft",
+    author: "Admin",
+    tags: []
+  };
 
+  const [newTag, setNewTag] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  // 🔹 Fetch blog if editing
   useEffect(() => {
     const fetchBlog = async () => {
-      if (!id) return;
-      try {
-        const blogRef = doc(db, "blogs", id);
-        const snap = await getDoc(blogRef);
-        if (snap.exists()) {
-          const data = snap.data();
-          setFormData({
-            title: data.title || "",
-            subtitle: data.subtitle || "",
-            description: data.description || "",
-            image: data.image || "",
-          });
-          setPreview(data.image || null);
+      if (isEditing) {
+        try {
+          const blogRef = doc(db, "blogs", currentBlogId);
+          const blogSnap = await getDoc(blogRef);
+          if (blogSnap.exists()) {
+            setFormData({ ...initialFormData, ...blogSnap.data() });
+          }
+        } catch (err) {
+          console.error("Failed to fetch blog:", err);
         }
-      } catch (error) {
-        console.error("❌ Error loading blog:", error);
+      } else {
+        // ✅ Reset form when adding new blog
+        setFormData(initialFormData);
+        setNewTag(""); // reset tags input too
       }
     };
+
     fetchBlog();
-  }, [id]);
+  }, [isEditing, currentBlogId]);
 
-  const handleImageChange = (e) => {
-    const selectedFile = e.target.files[0];
-    if (!selectedFile) return;
-    setFile(selectedFile);
-    setPreview(URL.createObjectURL(selectedFile));
+
+  // 🔹 Auto-generate slug from title
+  useEffect(() => {
+    if (formData.title && !isEditing) {
+      const slug = formData.title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+      setFormData((prev) => ({ ...prev, slug }));
+    }
+  }, [formData.title, isEditing]);
+
+  const handleInputChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const uploadImageToFirebase = async () => {
-    if (!file) return formData.image;
-    const uniqueName = `blogImages/blogImage_${Date.now()}`;
-    const imageRef = ref(storage, uniqueName);
-    await uploadBytes(imageRef, file);
-    const downloadURL = await getDownloadURL(imageRef);
-    return downloadURL;
+  const handleAddTag = (e) => {
+    if (e.key === "Enter" && newTag.trim()) {
+      e.preventDefault();
+      if (!formData.tags.includes(newTag.trim())) {
+        setFormData((prev) => ({
+          ...prev,
+          tags: [...prev.tags, newTag.trim()],
+        }));
+      }
+      setNewTag("");
+    }
   };
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  const handleRemoveTag = (tagToRemove) => {
+    setFormData((prev) => ({
+      ...prev,
+      tags: prev.tags.filter((tag) => tag !== tagToRemove),
+    }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.title.trim() || !formData.description.trim()) {
-      alert("Please fill in all required fields!");
+  const handleImageUpload = async (e) => {
+    try {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      console.log("Uploading file:", file.name);
+
+      const storageRef = ref(storage, `thumbnails/${Date.now()}-${file.name}`);
+      await uploadBytes(storageRef, file, { contentType: file.type });
+      const url = await getDownloadURL(storageRef);
+
+      console.log("Uploaded image URL:", url);
+
+      setFormData((prev) => ({ ...prev, thumbnail: url }));
+    } catch (error) {
+      console.error("Upload failed:", error);
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+
+
+  // 🔹 Save / Update blog in Firestore
+  const handleSave = async (status) => {
+    if (!formData.title.trim()) {
+      toast({
+        title: "Error",
+        description: "Title is required",
+        variant: "destructive",
+      });
       return;
     }
 
-    setLoading(true);
-    try {
-      const imageUrl = await uploadImageToFirebase();
+    if (!formData.content.trim()) {
+      toast({
+        title: "Error",
+        description: "Content is required",
+        variant: "destructive",
+      });
+      return;
+    }
 
-      const newBlog = {
+    setIsLoading(true);
+    try {
+      const blogData = {
         ...formData,
-        image: imageUrl,
-        date: new Date().toLocaleDateString(),
-        createdAt: serverTimestamp(), // ✅ Added for sorting
+        status,
+        views: formData.views || 0,
+        createdAt: isEditing ? formData.createdAt : serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        excerpt:
+          formData.excerpt?.trim() ||
+          formData.content.replace(/<[^>]*>/g, "").substring(0, 160) + "...",
       };
 
-      if (id) {
-        await updateDoc(doc(db, "blogs", id), newBlog);
-        alert("✅ Blog updated successfully!");
+      if (isEditing) {
+        // ✅ update existing blog
+        const blogRef = doc(db, "blogs", currentBlogId);
+        await updateDoc(blogRef, blogData);
       } else {
-        await addDoc(collection(db, "blogs"), newBlog);
-        alert("✅ Blog added successfully!");
+        // ✅ create new blog
+        await addDoc(collection(db, "blogs"), blogData);
+
       }
 
-      navigate("/preview-blog");
+      toast({
+        title: "Success",
+        description: `Blog ${status === "published" ? "published" : "saved as draft"
+          }`,
+      });
+
+      if (setActive) {
+        setActive("All Blogs");
+      } else {
+        navigate("/preview-blog");
+      }
+
     } catch (error) {
-      console.error("❌ Error saving blog:", error);
-      alert("Error saving blog. Check console.");
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "Failed to save blog",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
+
 
   return (
     <div className="flex bg-gray-50 min-h-screen">
       <Sidebar />
-      <main className="ml-5 flex-1 p-10">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-[#EC3338]">
-            {id ? "Edit Blog" : "Add New Blog"}
-          </h1>
-          <button
-            onClick={() => navigate("/preview-blog")}
-            className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600"
-          >
-            ← Back
-          </button>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white shadow-lg rounded-xl p-8 max-w-4xl border border-gray-100"
-        >
-          <div className="mb-5">
-            <label className="block text-gray-700 font-semibold mb-2">
-              Blog Title <span className="text-[#EC3338]">*</span>
-            </label>
-            <input
-              type="text"
-              name="title"
-              value={formData.title}
-              onChange={handleChange}
-              placeholder="Enter blog title"
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC3338] outline-none"
-              required
-            />
+      <main className="flex-1 p-6 lg:p-8 ml-0 md:ml-0 transition-all duration-300">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center gap-4 mb-4">
+            <Button
+              variant="ghost"
+              onClick={() => setActive ? setActive("All Blogs") : navigate("/preview-blog")}
+              className="flex items-center gap-2"
+            >
+              <ArrowLeft className="h-4 w-4" /> Back
+            </Button>
           </div>
-
-          <div className="mb-5">
-            <label className="block text-gray-700 font-semibold mb-2">
-              Subtitle
-            </label>
-            <input
-              type="text"
-              name="subtitle"
-              value={formData.subtitle}
-              onChange={handleChange}
-              placeholder="Enter subtitle"
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC3338] outline-none"
-            />
-          </div>
-
-          <div className="mb-5">
-            <label className="block text-gray-700 font-semibold mb-2">
-              Description <span className="text-[#EC3338]">*</span>
-            </label>
-            <textarea
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              placeholder="Write blog content..."
-              rows={6}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC3338] outline-none"
-              required
-            ></textarea>
-          </div>
-
-          <div className="mb-8">
-            <label className="block text-gray-700 font-semibold mb-3">
-              Upload Blog Image
-            </label>
-            <div className="flex items-center gap-6">
-              <div className="flex-1">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="w-full text-sm text-gray-600 border border-gray-300 
-                  rounded-lg cursor-pointer focus:outline-none file:mr-4 file:py-2 file:px-4 
-                  file:rounded-full file:border-0 file:text-sm file:font-semibold
-                   file:bg-[#EC3338]/10 file:text-[#EC3338] hover:file:bg-[#EC3338]/20 
-                   transition-all"
-                />
-              </div>
-
-              {preview && (
-                <div className="flex flex-col items-center">
-                  <div className="w-28 h-28 border rounded-lg overflow-hidden shadow-sm mb-2">
-                    <img src={preview} alt="Preview" className="w-full h-full object-cover" />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPreview(null);
-                      setFile(null);
-                      setFormData((prev) => ({ ...prev, image: "" }));
-                    }}
-                    className="text-sm text-[#EC3338] underline hover:text-red-600"
-                  >
-                    Remove Image
-                  </button>
-                </div>
-              )}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold text-foreground">
+                {isEditing ? "Edit Blog Post" : "Create New Blog Post"}
+              </h1>
+              <p className="text-muted-foreground mt-1">
+                {isEditing
+                  ? "Update your blog post"
+                  : "Write and publish your blog post"}
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button
+                variant="outline"
+                onClick={() => handleSave("draft")}
+                disabled={isLoading}
+              >
+                <Save className="h-4 w-4 mr-2" /> Save Draft
+              </Button>
+              <Button
+                onClick={() => handleSave("published")}
+                disabled={isLoading}
+                className="btn-primary"
+              >
+                <Send className="h-4 w-4 mr-2" /> Publish
+              </Button>
             </div>
           </div>
+        </div>
 
-          <div className="flex justify-start">
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-[#EC3338] text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#d12b2f] transition-all shadow-md disabled:opacity-60"
-            >
-              {loading ? "Saving..." : id ? "Update Blog" : "Save Blog"}
-            </button>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Main Content */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Basic Info */}
+            <Card className="card-elevated">
+              <CardHeader>
+                <CardTitle>Basic Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div>
+                  <Label htmlFor="title">Title *</Label>
+                  <Input
+                    id="title"
+                    value={formData.title}
+                    onChange={(e) =>
+                      handleInputChange("title", e.target.value)
+                    }
+                    placeholder="Enter blog post title"
+                    className="mt-2"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="slug">URL Slug</Label>
+                  <Input
+                    id="slug"
+                    value={formData.slug}
+                    onChange={(e) =>
+                      handleInputChange("slug", e.target.value)
+                    }
+                    placeholder="url-friendly-slug"
+                    className="mt-2"
+                  />
+                  <p className="text-sm text-muted-foreground mt-1">
+                    URL: /blog/{formData.slug || "your-slug-here"}
+                  </p>
+                </div>
+
+                <div>
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    value={formData.description}
+                    onChange={(e) =>
+                      handleInputChange("description", e.target.value)
+                    }
+                    placeholder="Brief description of your blog post"
+                    className="mt-2"
+                    rows={3}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Content Editor */}
+            <Card className="card-elevated">
+              <CardHeader>
+                <CardTitle>Content *</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <RichTextEditor
+                  value={formData.content}
+                  onChange={(value) => handleInputChange("content", value)}
+                  placeholder="Start writing your blog post content..."
+                />
+              </CardContent>
+            </Card>
           </div>
-        </form>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+            {/* SEO Settings */}
+            <Card className="card-elevated">
+              <CardHeader>
+                <CardTitle>SEO Settings</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="metaTitle">Meta Title</Label>
+                  <Input
+                    id="metaTitle"
+                    value={formData.metaTitle}
+                    onChange={(e) =>
+                      handleInputChange("metaTitle", e.target.value)
+                    }
+                    placeholder="SEO meta title (optional)"
+                    className="mt-2"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="metaDescription">Meta Description</Label>
+                  <Textarea
+                    id="metaDescription"
+                    value={formData.metaDescription}
+                    onChange={(e) =>
+                      handleInputChange("metaDescription", e.target.value)
+                    }
+                    placeholder="SEO meta description (160 characters max)"
+                    className="mt-2"
+                    rows={3}
+                    maxLength={160}
+                  />
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {(formData.metaDescription || "").length}/160 characters
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Featured Image */}
+            <Card className="card-elevated">
+              <CardHeader>
+                <CardTitle>Featured Image</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="thumbnail-upload">Upload Image</Label>
+                  <Input
+                    id="thumbnail-upload"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="mt-2"
+                  />
+                </div>
+                <div className="text-center text-muted-foreground">or</div>
+                <div>
+                  <Label htmlFor="thumbnail-url">Image URL</Label>
+                  <Input
+                    id="thumbnail-url"
+                    value={formData.thumbnail}
+                    onChange={(e) =>
+                      handleInputChange("thumbnail", e.target.value)
+                    }
+                    placeholder="https://example.com/image.jpg"
+                    className="mt-2"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="thumbnail-alt">Alt Text</Label>
+                  <Input
+                    id="thumbnail-alt"
+                    value={formData.thumbnailAlt}
+                    onChange={(e) =>
+                      handleInputChange("thumbnailAlt", e.target.value)
+                    }
+                    placeholder="Describe the image for accessibility"
+                    className="mt-2"
+                  />
+                </div>
+                {formData.thumbnail && (
+                  <div className="mt-4">
+                    <img
+                      src={formData.thumbnail}
+                      alt={formData.thumbnailAlt || "Featured image preview"}
+                      className="w-full h-32 object-cover rounded-lg border"
+                      onError={(e) => {
+                        e.target.style.display = "none";
+                      }}
+                    />
+                    {formData.thumbnailAlt && (
+                      <p className="text-xs text-muted-foreground mt-2">
+                        Alt text: {formData.thumbnailAlt}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Tags */}
+            <Card className="card-elevated">
+              <CardHeader>
+                <CardTitle>Tags</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div>
+                  <Label htmlFor="tags">Add Tags</Label>
+                  <Input
+                    id="tags"
+                    value={newTag}
+                    onChange={(e) => setNewTag(e.target.value)}
+                    onKeyDown={handleAddTag}
+                    placeholder="Type and press Enter"
+                    className="mt-2"
+                  />
+                </div>
+                {formData.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    {formData.tags.map((tag) => (
+                      <Badge
+                        key={tag}
+                        variant="secondary"
+                        className="flex items-center gap-1"
+                      >
+                        {tag}
+                        <button
+                          onClick={() => handleRemoveTag(tag)}
+                          className="ml-1 hover:text-destructive"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </main>
     </div>
   );
-};
-
-export default AddBlog;
+}

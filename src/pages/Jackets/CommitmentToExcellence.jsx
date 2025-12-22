@@ -1,13 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ShieldCheck,
   CloudRainWind,
   WashingMachine,
   Paintbrush,
   Shirt,
-} from "lucide-react"; 
+} from "lucide-react";
+import EnquiryPopup from "../../forms/EnquiryPopup";
 
 const CommitmentToExcellence = () => {
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+
   const features = [
     {
       icon: ShieldCheck,
@@ -72,8 +75,8 @@ const CommitmentToExcellence = () => {
         {/* Paragraph */}
         <p className="text-gray-700 text-lg md:text-xl mb-20 max-w-4xl mx-auto
          leading-snug font-inter">
-          Every Bulk Bridge jacket and coat is crafted with precision stitching, child-safe materials, 
-          and uniform-friendly shades. We understand what schools need — dependable quality, 
+          Every Bulk Bridge jacket and coat is crafted with precision stitching, child-safe materials,
+          and uniform-friendly shades. We understand what schools need — dependable quality,
           easy maintenance, and a smart look that lasts all season.
         </p>
 
@@ -105,12 +108,20 @@ const CommitmentToExcellence = () => {
         </div>
 
         {/* CTA Button */}
-        <button className="mt-20 px-8 py-3 text-lg font-semibold 
+        <button
+          onClick={() => setIsPopupOpen(true)}
+          className="mt-20 px-8 py-3 text-lg font-semibold 
         bg-black  text-white rounded-full shadow-lg 
         hover:bg-black/90 transition-all duration-300 transform hover:-translate-y-0.5">
           Explore Our Premium Fabric Range →
         </button>
       </div>
+
+      <EnquiryPopup
+        open={isPopupOpen}
+        onOpenChange={setIsPopupOpen}
+        defaultCategory="Fabric"
+      />
     </section>
   );
 };

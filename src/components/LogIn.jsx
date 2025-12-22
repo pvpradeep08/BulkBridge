@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { User, Lock, ArrowRight } from "lucide-react";
 import logo from "/src/assets/logo1.jpeg";
+import SEO from "./SEO";
+import { auth } from "../firebase/config";
+import { signInWithEmailAndPassword } from "firebase/auth";
 
 const LogIn = () => {
   const PRIMARY_BLUE = "#2563eb";  // 🔵 new blue
@@ -12,14 +15,8 @@ const LogIn = () => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
-  // 🧠 Hardcoded credentials
-  const ADMIN_CREDENTIALS = {
-    username: "admin@bb",
-    password: "bb@1234",
-  };
-
   // 🧭 Handle Login
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
     if (!username || !password) {
@@ -28,17 +25,19 @@ const LogIn = () => {
       return;
     }
 
-    if (
-      username.trim().toLowerCase() === ADMIN_CREDENTIALS.username &&
-      password === ADMIN_CREDENTIALS.password
-    ) {
+    try {
+      await signInWithEmailAndPassword(auth, username, password);
       setSuccess(true);
       setError("");
+      // Store auth token or flag if needed, though Firebase handles auth state persistence automatically
+      // For legacy compatibility with other parts of the app that might check localStorage:
+      localStorage.setItem("auth", "true");
+
       setTimeout(() => {
-        localStorage.setItem("auth", "true");
         window.location.href = "/add-blog";
       }, 1000);
-    } else {
+    } catch (err) {
+      console.error("Login error:", err);
       setError("Invalid username or password. Try again.");
       setSuccess(false);
     }
@@ -46,7 +45,11 @@ const LogIn = () => {
 
   return (
     <div className="relative flex items-center justify-center min-h-screen bg-gray-100 overflow-hidden p-4">
-      
+      <SEO
+        title="Admin Login"
+        description="Secure admin login portal for BulkBridge management."
+      />
+
       {/* 🔶 Background Shapes */}
       <div
         className="absolute top-0 left-0 w-3/5 h-full opacity-10 pointer-events-none z-0"
@@ -68,7 +71,7 @@ const LogIn = () => {
         className="relative z-10 w-full max-w-md p-8 md:p-10 bg-white rounded-xl shadow-2xl backdrop-blur-sm"
         style={{ borderTop: `6px solid ${PRIMARY_BLUE}` }}
       >
-        
+
         {/* Logo / Title */}
         <div className="mb-10 place-items-center">
           <img src={logo} alt="" className="w-30 h-30" />
@@ -80,7 +83,7 @@ const LogIn = () => {
 
         {/* 🧠 Login Form */}
         <form onSubmit={handleLogin}>
-          
+
           {/* Username */}
           <div className="mb-6">
             <label className="block text-sm font-semibold text-gray-700 mb-2">

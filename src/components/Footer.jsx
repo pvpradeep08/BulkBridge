@@ -1,149 +1,84 @@
 import React from "react";
 import {
-  FaWhatsapp,
-  FaFacebookF,
-  FaInstagram,
-  FaTwitter,
-} from "react-icons/fa";
-import {Link } from "react-router-dom"
+    EnvelopeIcon,
+    PhoneIcon,
+    MapPinIcon
+} from '@heroicons/react/24/outline';
+import { FaFacebook, FaInstagram, FaTwitter, FaLinkedin } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
 
 const Footer = () => {
-  return (
-    <footer className="bg-black text-gray-300 py-10 px-6">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
-        {/* Follow Us */}
-        <div>
-          <h3 className="text-red-600 font-semibold mb-3 font-inter">
-            Follow Us
-          </h3>
-          <p className="text-sm mb-4 leading-relaxed">
-            We rank top for indoor and outdoor display manufacturing in terms of
-            production capacity.
-          </p>
-          <div className="flex space-x-4 text-white">
-            <a href="#" className="hover:text-red-500">
-              <FaWhatsapp size={20} />
-            </a>
-            <a href="#" className="hover:text-red-500">
-              <FaFacebookF size={20} />
-            </a>
-            <a href="#" className="hover:text-red-500">
-              <FaInstagram size={20} />
-            </a>
-            <a href="#" className="hover:text-red-500">
-              <FaTwitter size={20} />
-            </a>
-          </div>
-        </div>
+    return (
+        <footer className="bg-gradient-to-b from-slate-900 to-slate-950 text-white pt-16 pb-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                    {/* Brand Column */}
+                    <div className="space-y-4">
+                        <h3 className="text-2xl font-bold font-poppins bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-500">
+                            Bulk Bridge
+                        </h3>
+                        <p className="text-slate-400 text-sm font-inter leading-relaxed">
+                            Your trusted partner for school and institutional uniforms — delivering comfort, durability, and consistency in every order. From garments to footwear and accessories, we support institutions with scalable manufacturing, certified materials.
+                        </p>
+                        <div className="flex gap-4 pt-2">
+                            <a href="#" className="text-slate-400 hover:text-white transition-colors"><FaFacebook className="w-5 h-5" /></a>
+                            <a href="https://www.instagram.com/bulkbridge9/" target="_blank" className="text-slate-400 hover:text-white transition-colors"><FaInstagram className="w-5 h-5" /></a>
+                            <a href="#" className="text-slate-400 hover:text-white transition-colors"><FaLinkedin className="w-5 h-5" /></a>
+                        </div>
+                    </div>
 
-        {/* Quick Navigation */}
-        <div>
-          <h3 className="text-red-600 font-semibold mb-3 font-inter">
-            Quick Navigation
-          </h3>
-          <ul className="space-y-2 text-sm">
-            <li>
-              <a href="#" className="hover:text-red-500 transition-colors">
-                Home
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-500 transition-colors">
-                Uniforms
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-500 transition-colors">
-                Socks & Accessories
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-500 transition-colors">
-                Jackets & Coats
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-500 transition-colors">
-                Fabric
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-500 transition-colors">
-                Sports Wear
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-500 transition-colors">
-                Institutional Shoes
-              </a>
-            </li>
-          </ul>
-        </div>
+                    {/* Quick Links */}
+                    <div>
+                        <h4 className="text-lg font-bold font-poppins mb-6">Quick Links</h4>
+                        <ul className="space-y-3 text-sm text-slate-400">
+                            <li><Link to="/" className="hover:text-indigo-400 transition-colors">Home</Link></li>
+                            <li><Link to="/uniforms" className="hover:text-indigo-400 transition-colors">Uniforms</Link></li>
+                            <li><Link to="/sports-wear" className="hover:text-indigo-400 transition-colors">Sports Wear</Link></li>
+                            <li><Link to="/institutional-shoes" className="hover:text-indigo-400 transition-colors">Institutional Shoes</Link></li>
+                            <li><Link to="/contact-us" className="hover:text-indigo-400 transition-colors">Contact Us</Link></li>
+                        </ul>
+                    </div>
 
-        {/* Categories */}
-        <div>
-          <h3 className="text-red-600 font-semibold mb-3 font-inter">
-            Categories
-          </h3>
-          <ul className="space-y-2 text-sm">
-            <li>
-              <a href="#" className="hover:text-red-500 transition-colors">
-                School Uniforms
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-500 transition-colors">
-                Sports Accessories
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-500 transition-colors">
-                Shoes Collection
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-red-500 transition-colors">
-                Custom Fabric Options
-              </a>
-            </li>
-          </ul>
-        </div>
+                    {/* Support */}
+                    <div>
+                        <h4 className="text-lg font-bold font-poppins mb-6">Support</h4>
+                        <ul className="space-y-3 text-sm text-slate-400">
+                            <li><a href="/privacy-policy" className="hover:text-indigo-400 transition-colors">Privacy Policy</a></li>
+                            <li><a href="/terms-and-conditions" className="hover:text-indigo-400 transition-colors">Terms & Conditions</a></li>
+                        </ul>
+                    </div>
 
-        {/* Contact Us */}
-        <div>
-          <h3 className="text-red-600 font-semibold mb-3 font-inter">
-            Contact Us
-          </h3>
-          <ul className="space-y-2 text-sm">
-            <li>
-              <span className="font-semibold text-white">Email :</span>{" "}
-              Info@bulkbridge.co.in 
-            </li>
-            <li>
-              <span className="font-semibold text-white">Phone :</span> +91
-              9585299988
-            </li>
-            <li>
-              <span className="font-semibold text-white">Address :</span>{" "}
-              NO.34J
-Road/Street: KAMARAJ NAGAR, KALAPATTY ROAD
-Sitra, <br />Coimbatore 641014
+                    {/* Contact Info */}
+                    <div>
+                        <h4 className="text-lg font-bold font-poppins mb-6">Contact Us</h4>
+                        <ul className="space-y-4 text-sm text-slate-400">
+                            <li className="flex items-start gap-3">
+                                <MapPinIcon className="w-5 h-5 text-indigo-500 shrink-0" />
+                                <span>NO.34J
+                                    Road/Street: KAMARAJ NAGAR, KALAPATTY ROAD
+                                    Sitra, Coimbatore 641014</span>
+                            </li>
+                            <li className="flex items-center gap-3">
+                                <PhoneIcon className="w-5 h-5 text-indigo-500 shrink-0" />
+                                <span>+91 95852 99988</span>
+                            </li>
+                            <li className="flex items-center gap-3">
+                                <EnvelopeIcon className="w-5 h-5 text-indigo-500 shrink-0" />
+                                <span>info@bulkbridge.co.in</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
 
-              
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      {/* Bottom Copyright */}
-      <div className="border-t border-gray-700 mt-10 pt-4 text-center text-xs text-gray-500">
-        © {new Date().getFullYear()}{" "}
-        <Link to="https://teknospot.in/"><span className="hover:text-[#EC3338] hover:underline cursor-pointer">
-          Tekno Spot.  </span></Link> All rights reserved.
-         
-      </div>
-    </footer>
-  );
+                <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-500 font-inter">
+                    <p>&copy; {new Date().getFullYear()} <span className="font-bold"> Bulk Bridge.</span> All rights reserved.</p>
+                    <div className="flex gap-6">
+                        <a href="https://teknospot.in/" target="_blank" className="hover:text-slate-300 transition-colors">Designed and Developed by <span className="font-bold">Tekno Spot</span></a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    );
 };
 
 export default Footer;
